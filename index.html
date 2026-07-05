@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do You Love Me? 💞</title>
+    <style>
+        /* Pink theme and layout */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffe4e1; /* Light Pink */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3);
+            border: 3px solid #ffb6c1;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .main-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        h1 {
+            color: #ff69b4; /* Deep Pink */
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            height: 50px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #yesBtn {
+            background-color: #ff69b4;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+        }
+
+        #noBtn {
+            background-color: #f0f0f0;
+            color: #555;
+            position: absolute;
+            left: 210px; /* Initial position */
+            transition: all 0.2s ease;
+        }
+
+        /* Confetti/Emoji Burst Effect */
+        .emoji-burst {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            animation: floatUp 1.5s ease-out forwards;
+            z-index: 999;
+        }
+
+        /* Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(1.5) rotate(var(--r));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="quizContainer">
+        <div class="main-emoji">🥺👉👈</div>
+        <h1 id="question">Do you love me?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">No</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const question = document.getElementById('question');
+        const mainEmoji = document.querySelector('.main-emoji');
+
+        // List of cute and love emojis for the burst effect
+        const emojis = ['💖', '💗', '💓', '💝', '🌸', '✨', '🥰', '🐰', '🧸', '😻', '🧚‍♀️', '🎀'];
+
+        // Function to move "No" button randomly
+        function moveNoButton() {
+            // Screen dimensions checking to keep it within safe bounds
+            const padding = 50;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            // Generate random positions
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            // Change positioning to fixed so it can float anywhere on screen
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Function when "Yes" is clicked
+        function celebrate() {
+            // Change UI text and main emoji
+            question.innerText = "Hehehe, I knew it! 💖";
+            mainEmoji.innerText = "🥳🎉💖";
+            
+            // Hide the No button completely
+            noBtn.style.display = 'none';
+
+            // Create 60 floating emojis bursting from the Yes button
+            const rect = yesBtn.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 60; i++) {
+                createEmojiBurst(startX, startY);
+            }
+        }
+
+        // Helper to generate individual bursting emojis
+        function createEmojiBurst(x, y) {
+            const span = document.createElement('span');
+            span.classList.add('emoji-burst');
+            
+            // Pick a random emoji from the list
+            span.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            // Random direction and rotation angles
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 100 + Math.random() * 200; // spread distance
+            const targetX = Math.cos(angle) * distance;
+            const targetY = Math.sin(angle) * distance - 100; // drift upward
+            const randomRotation = Math.random() * 360;
+
+            span.style.left = x + 'px';
+            span.style.top = y + 'px';
+            span.style.setProperty('--x', `${targetX}px`);
+            span.style.setProperty('--y', `${targetY}px`);
+            span.style.setProperty('--r', `${randomRotation}deg`);
+
+            document.body.appendChild(span);
+
+            // Remove element after animation ends
+            setTimeout(() => {
+                span.remove();
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
